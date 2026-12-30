@@ -1,24 +1,19 @@
 {
-  "name": "Pipeline Olimpiade AI",
-  "short_name": "Olimpiade AI",
-  "description": "CRM Sales Pipeline & Performance Tracker untuk tim Olimpiade AI",
+  "name": "PIPELINE SALES OLIMPIADE AI",
+  "short_name": "Pipeline Sales AI",
+  "description": "Pipeline Sales Olimpiade AI — update pipeline sektor universitas (Jatis)",
+  "id": "./",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#0F172A",
-  "theme_color": "#0F172A",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#7c3aed",
+  "lang": "id",
+  "categories": ["business", "productivity"],
   "icons": [
-    {
-      "src": "https://placehold.co/192x192/4F46E5/FFFFFF.png?text=AI",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "https://placehold.co/512x512/4F46E5/FFFFFF.png?text=AI",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

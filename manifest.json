@@ -1,0 +1,24 @@
+{
+  "name": "Pipeline Olimpiade AI",
+  "short_name": "Olimpiade AI",
+  "description": "CRM Sales Pipeline & Performance Tracker untuk tim Olimpiade AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "https://placehold.co/192x192/4F46E5/FFFFFF.png?text=AI",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://placehold.co/512x512/4F46E5/FFFFFF.png?text=AI",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

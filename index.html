@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pipeline Olimpiade AI — CRM Dashboard</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="https://placehold.co/192x192/4F46E5/FFFFFF.png?text=AI">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-24 md:bottom-5 right-5 z-[100] hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700/80 text-sm font-medium animate-fade-in">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-message">Berhasil disimpan</span>
+  </div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 relative overflow-hidden">
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-md glass-card rounded-3xl shadow-2xl border border-white/20 p-7 sm:p-8 relative z-10 animate-fade-in">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+          <i data-lucide="sparkles" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+            CRM PWA • Live Sheets
+          </span>
+          <h1 class="text-xl font-extrabold text-slate-900 tracking-tight mt-0.5">Pipeline Olimpiade AI</h1>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-500 mb-6">
+        Masuk menggunakan email dan password terdaftar untuk mengelola dan memantau pipeline tim sales.
+      </p>
+
+      <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+        <span id="login-error-text">Email atau password tidak sesuai.</span>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Sales / Tim</label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="login-email" type="email" required placeholder="nama@olimpiade.ai"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="login-password" type="password" required placeholder="••••••••"
+              class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition">
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <i id="eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="login-submit-btn"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>Masuk ke Dashboard</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-100">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Akun Demo (Fallback Lokal)</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="fillDemo('aliya@olimpiade.ai', 'demo123')"
+            class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition cursor-pointer">
+            <div class="text-xs font-bold text-slate-800">Aliya (BD)</div>
+            <div class="text-[11px] text-slate-500 truncate">aliya@olimpiade.ai</div>
+          </button>
+          <button type="button" onclick="fillDemo('rico@olimpiade.ai', 'demo123')"
+            class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition cursor-pointer">
+            <div class="text-xs font-bold text-slate-800">Rico (GH)</div>
+            <div class="text-[11px] text-slate-500 truncate">rico@olimpiade.ai</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col pb-20 md:pb-8">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/30">
+            <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Pipeline Olimpiade AI</h1>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Google Sheets Sync • PWA Ready</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden md:flex items-center gap-1.5 bg-slate-800/80 p-1 rounded-xl border border-slate-700/70">
+          <button id="nav-desk-dashboard" onclick="switchTab('dashboard')"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer bg-indigo-600 text-white shadow-sm">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Dashboard Analytic</span>
+          </button>
+          <button id="nav-desk-pipeline" onclick="switchTab('pipeline')"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Daftar Pipeline</span>
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button onclick="openModal()"
+            class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-indigo-600/30 transition cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Tambah Pipeline</span>
+            <span class="sm:hidden">Add</span>
+          </button>
+
+          <div class="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-700">
+            <div class="text-right">
+              <div id="user-name-display" class="text-xs font-semibold text-white leading-tight">User</div>
+              <div id="user-role-display" class="text-[10px] text-indigo-300 font-medium">ROLE</div>
+            </div>
+          </div>
+
+          <button onclick="handleLogout()" title="Log Out"
+            class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600/90 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 flex-1">
+
+      <!-- ==================== TAB 1: DASHBOARD ANALYTIC ==================== -->
+      <section id="tab-dashboard" class="space-y-6 animate-fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Dashboard Analytic</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Ringkasan capaian pipeline, distribusi stage, dan performa tim sales.</p>
+          </div>
+          <button onclick="loadPipelines(true)"
+            class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <span>Sync Sheets</span>
+          </button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500">Total Pipeline</span>
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="briefcase" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <p class="text-[11px] text-slate-400 mt-1">Semua stage aktif</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500">Universitas</span>
+              <div class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+                <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div id="kpi-univ" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <p class="text-[11px] text-slate-400 mt-1">PTN & PTS terdaftar</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500">Stage Live</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="rocket" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div id="kpi-live" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</div>
+            <p class="text-[11px] text-slate-400 mt-1">Siap / sedang berjalan</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500">Est. Peserta</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div id="kpi-peserta" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <p class="text-[11px] text-slate-400 mt-1">Akumulasi target</p>
+          </div>
+        </div>
+
+        <!-- Stage Mini Breakdown -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-slate-100/80 border border-slate-200/70 rounded-2xl px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Contact</span>
+            <span id="stage-count-contact" class="text-sm font-extrabold text-slate-900 bg-white px-2.5 py-0.5 rounded-lg shadow-xs">0</span>
+          </div>
+          <div class="bg-sky-50 border border-sky-200/70 rounded-2xl px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-700">Meeting</span>
+            <span id="stage-count-meeting" class="text-sm font-extrabold text-sky-900 bg-white px-2.5 py-0.5 rounded-lg shadow-xs">0</span>
+          </div>
+          <div class="bg-amber-50 border border-amber-200/70 rounded-2xl px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-700">Agreement</span>
+            <span id="stage-count-agreement" class="text-sm font-extrabold text-amber-900 bg-white px-2.5 py-0.5 rounded-lg shadow-xs">0</span>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200/70 rounded-2xl px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-700">Live</span>
+            <span id="stage-count-live" class="text-sm font-extrabold text-emerald-900 bg-white px-2.5 py-0.5 rounded-lg shadow-xs">0</span>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Pipeline per BD</h3>
+                <p class="text-xs text-slate-400">Aliya, Kiki, Rere, Dendy, Defina</p>
+              </div>
+            </div>
+            <div class="h-64">
+              <canvas id="bdChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Distribusi Pipeline</h3>
+                <p id="doughnut-subtitle" class="text-xs text-slate-400">Berdasarkan Stage</p>
+              </div>
+              <div class="flex bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold">
+                <button id="btn-mode-stage" onclick="setDoughnutMode('stage')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-xs cursor-pointer">Stage</button>
+                <button id="btn-mode-gh" onclick="setDoughnutMode('gh')" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900 cursor-pointer">GH</button>
+                <button id="btn-mode-vp" onclick="setDoughnutMode('vp')" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900 cursor-pointer">VP</button>
+              </div>
+            </div>
+            <div class="h-64 flex items-center justify-center">
+              <canvas id="distChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: DAFTAR PIPELINE ==================== -->
+      <section id="tab-pipeline" class="hidden space-y-5 animate-fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Daftar Pipeline Sales</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Detail lengkap setiap pipeline beserta timestamp tracking kreasi & update.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="pipeline-count-badge" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">0 data</span>
+            <button onclick="openModal()"
+              class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Pipeline Baru</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="lg:col-span-2 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="filter-search" type="text" oninput="renderDataViews()" placeholder="Cari universitas, mitra, PIC, notes..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+          </div>
+          <select id="filter-stage" onchange="renderDataViews()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            <option value="">Semua Stage</option>
+            <option value="Contact">Contact</option>
+            <option value="Meeting">Meeting</option>
+            <option value="Agreement">Agreement</option>
+            <option value="Live">Live</option>
+          </select>
+          <select id="filter-bd" onchange="renderDataViews()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            <option value="">Semua BD</option>
+            <option value="Aliya">Aliya</option>
+            <option value="Kiki">Kiki</option>
+            <option value="Rere">Rere</option>
+            <option value="Dendy">Dendy</option>
+            <option value="Defina">Defina</option>
+          </select>
+          <select id="filter-gh" onchange="renderDataViews()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            <option value="">Semua GH</option>
+            <option value="Rico">Rico</option>
+            <option value="Fathur">Fathur</option>
+            <option value="Zacky">Zacky</option>
+          </select>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">Universitas & Mitra</th>
+                  <th class="py-3.5 px-3">Stage</th>
+                  <th class="py-3.5 px-3">Tim (BD / GH / VP)</th>
+                  <th class="py-3.5 px-3">PIC & GTM</th>
+                  <th class="py-3.5 px-3">Target</th>
+                  <th class="py-3.5 px-4">Update & Next Step</th>
+                  <th class="py-3.5 px-3">Tracking</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pipeline-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Mobile Detailed Cards -->
+        <div id="pipeline-mobile-cards" class="grid grid-cols-1 gap-4 md:hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav id="mobile-bottom-nav" class="hidden md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-4 py-2">
+    <div class="grid grid-cols-2 gap-2 max-w-md mx-auto">
+      <button id="nav-mob-dashboard" onclick="switchTab('dashboard')"
+        class="py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-indigo-600 text-white cursor-pointer">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Dashboard</span>
+      </button>
+      <button id="nav-mob-pipeline" onclick="switchTab('pipeline')"
+        class="py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 text-slate-300 cursor-pointer">
+        <i data-lucide="layers" class="w-4 h-4"></i>
+        <span>Pipeline</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL ADD / EDIT PIPELINE ==================== -->
+  <div id="pipeline-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col animate-fade-in">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="modal-title" class="text-base font-bold">Tambah Pipeline Baru</h3>
+          <p class="text-[11px] text-slate-400">Field bertanda * wajib diisi & otomatis tercatat timestamp-nya.</p>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="pipeline-form" class="p-6 overflow-y-auto custom-scrollbar space-y-4">
+        <input type="hidden" id="form-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama BD *</label>
+            <select id="form-bd" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/30">
+              <option value="">Pilih BD</option>
+              <option>Aliya</option><option>Kiki</option><option>Rere</option><option>Dendy</option><option>Defina</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama GH *</label>
+            <select id="form-gh" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/30">
+              <option value="">Pilih GH</option>
+              <option>Rico</option><option>Fathur</option><option>Zacky</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama VP *</label>
+            <select id="form-vp" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/30">
+              <option value="">Pilih VP</option>
+              <option>Odi</option><option>Vica</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Stage *</label>
+            <select id="form-stage" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/30">
+              <option value="Contact">Contact</option>
+              <option value="Meeting">Meeting</option>
+              <option value="Agreement">Agreement</option>
+              <option value="Live">Live</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Universitas *</label>
+            <input id="form-univ" list="univ-datalist" required placeholder="Ketik atau pilih PTN/PTS..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/30">
+            <datalist id="univ-datalist"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mitra (Partner)</label>
+            <input id="form-mitra" type="text" placeholder="Contoh: Komunitas AI Kampus"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/30">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Go to Market</label>
+            <input id="form-gtm" type="text" placeholder="Contoh: Roadshow / Webinar"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/30">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Client PIC</label>
+            <input id="form-pic" type="text" placeholder="Nama & kontak PIC"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/30">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Peserta</label>
+            <input id="form-target" type="text" placeholder="Contoh: 500 mahasiswa"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/30">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Last Update</label>
+            <input id="form-last-update" type="text" placeholder="Ringkasan progress terakhir"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/30">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Next Step</label>
+            <input id="form-next-step" type="text" placeholder="Rencana tindak lanjut"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/30">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+          <textarea id="form-notes" rows="3" placeholder="Catatan tambahan..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500/30"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 cursor-pointer">
+            Simpan Pipeline
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE CONFIRM MODAL ==================== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Hapus Pipeline?</h3>
+      <p class="text-xs text-slate-500 mt-1">Data pipeline ini akan dihapus dari tampilan dan ditandai terhapus di Google Sheets.</p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Batal</button>
+        <button onclick="confirmDelete()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_PIPELINES = 'olimpiade_ai_pipelines_v2';
+    const STORAGE_KEY_SESSION = 'olimpiade_ai_session_v1';
+    const GAS_URL = 'https://script.google.com/a/macros/jatis.com/s/AKfycbxoLHXc_JivJPnfZ9nADoNwtGTBy21ve72icOsoyy7Xw_Nlt_u3d7AJl4AIlNeJ0ztwTA/exec';
+
+    const BD_LIST = ['Aliya', 'Kiki', 'Rere', 'Dendy', 'Defina'];
+    const GH_LIST = ['Rico', 'Fathur', 'Zacky'];
+    const VP_LIST = ['Odi', 'Vica'];
+    const STAGE_LIST = ['Contact', 'Meeting', 'Agreement', 'Live'];
+
+    const UNIV_LIST = [
+      'Universitas Indonesia', 'Institut Teknologi Bandung', 'Universitas Gadjah Mada',
+      'Institut Pertanian Bogor', 'Institut Teknologi Sepuluh Nopember', 'Universitas Airlangga',
+      'Universitas Padjadjaran', 'Universitas Diponegoro', 'Universitas Brawijaya',
+      'Universitas Hasanuddin', 'Universitas Sebelas Maret', 'Universitas Negeri Yogyakarta',
+      'Universitas Pendidikan Indonesia', 'Universitas Sumatera Utara', 'Universitas Andalas',
+      'Universitas Lambung Mangkurat', 'Universitas Tanjungpura', 'Universitas Udayana',
+      'BINUS University', 'Telkom University', 'Universitas Muhammadiyah Yogyakarta',
+      'Universitas Islam Indonesia', 'Universitas Kristen Petra', 'Universitas Pelita Harapan'
+    ];
+
+    const USERS_DB = [
+      { email: 'aliya@olimpiade.ai', password: 'demo123', name: 'Aliya', role: 'BD' },
+      { email: 'kiki@olimpiade.ai', password: 'demo123', name: 'Kiki', role: 'BD' },
+      { email: 'rere@olimpiade.ai', password: 'demo123', name: 'Rere', role: 'BD' },
+      { email: 'dendy@olimpiade.ai', password: 'demo123', name: 'Dendy', role: 'BD' },
+      { email: 'defina@olimpiade.ai', password: 'demo123', name: 'Defina', role: 'BD' },
+      { email: 'rico@olimpiade.ai', password: 'demo123', name: 'Rico', role: 'GH' },
+      { email: 'fathur@olimpiade.ai', password: 'demo123', name: 'Fathur', role: 'GH' },
+      { email: 'zacky@olimpiade.ai', password: 'demo123', name: 'Zacky', role: 'GH' },
+      { email: 'odi@olimpiade.ai', password: 'demo123', name: 'Odi', role: 'VP' },
+      { email: 'vica@olimpiade.ai', password: 'demo123', name: 'Vica', role: 'VP' }
+    ];
+
+    let pipelines = [];
+    let currentUser = null;
+    let doughnutMode = 'stage';
+    let bdChartInstance = null;
+    let distChartInstance = null;
+    let pendingDeleteId = null;
+
+    function getSeedData() {
+      return [
+        {
+          id: 'PL-1001', bd: 'Aliya', gh: 'Rico', vp: 'Odi', stage: 'Live',
+          universitas: 'Universitas Indonesia', mitra: 'BEM Fakultas Ilmu Komputer',
+          gtm: 'Roadshow Kampus', pic: 'Dr. Budi Santoso', targetPeserta: '800',
+          lastUpdate: 'MoU ditandatangani & jadwal sosialisasi rilis',
+          nextStep: 'Kick-off teknis pendaftaran peserta',
+          notes: 'Prioritas utama Q1', createdAt: '2026-12-01 09:00', updatedAt: '2026-12-20 14:15', updatedBy: 'Aliya'
+        },
+        {
+          id: 'PL-1002', bd: 'Kiki', gh: 'Fathur', vp: 'Vica', stage: 'Agreement',
+          universitas: 'Institut Teknologi Sepuluh Nopember', mitra: 'Himpunan AI ITS',
+          gtm: 'Webinar Nasional', pic: 'Rina Kusuma', targetPeserta: '650',
+          lastUpdate: 'Review draft PKS oleh legal kampus',
+          nextStep: 'Finalisasi tanda tangan minggu depan',
+          notes: 'Butuh deck sponsorship tambahan', createdAt: '2026-12-05 10:30', updatedAt: '2026-12-22 16:40', updatedBy: 'Kiki'
+        },
+        {
+          id: 'PL-1003', bd: 'Rere', gh: 'Zacky', vp: 'Odi', stage: 'Meeting',
+          universitas: 'Universitas Gadjah Mada', mitra: 'Komunitas Data UGM',
+          gtm: 'Workshop Hybrid', pic: 'Andi Pratama', targetPeserta: '500',
+          lastUpdate: 'Presentasi kurikulum olimpiade ke Wakil Dekan',
+          nextStep: 'Kirim proposal anggaran & timeline',
+          notes: 'Respon sangat positif', createdAt: '2026-12-10 13:00', updatedAt: '2026-12-24 11:20', updatedBy: 'Rere'
+        }
+      ];
+    }
+
+    function populateDatalist() {
+      const dl = document.getElementById('univ-datalist');
+      dl.innerHTML = UNIV_LIST.map(u => `<option value="${escapeHtml(u)}"></option>`).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getFormattedTimestamp() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('login-password');
+      const icon = document.getElementById('eye-icon');
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+      lucide.createIcons();
+    }
+
+    function fillDemo(email, password) {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-password').value = password;
+    }
+
+    async function callGasPost(payload) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function loadPipelines(notify = false) {
+      try {
+        const res = await fetch(`${GAS_URL}?action=init`);
+        const json = await res.json();
+        if (json.ok && Array.isArray(json.pipelines)) {
+          pipelines = json.pipelines.map(r => ({
+            id: r.id,
+            bd: r.bd || '',
+            gh: r.gh || '',
+            vp: r.vp || '',
+            stage: r.stage || 'Contact',
+            universitas: r.universitas || '',
+            mitra: r.mitra || '',
+            gtm: r.gtm || '',
+            pic: r.pic || '',
+            targetPeserta: r.target_peserta || r.targetPeserta || '',
+            lastUpdate: r.last_update || r.lastUpdate || '',
+            nextStep: r.next_step || r.nextStep || '',
+            notes: r.notes || '',
+            createdAt: r.created_at || r.createdAt || '',
+            updatedAt: r.updated_at || r.updatedAt || '',
+            updatedBy: r.updated_by || r.updatedBy || r.bd || ''
+          }));
+          savePipelines();
+          renderAll();
+          if (notify) showToast('Data tersinkronisasi dari Google Sheets');
+          return;
+        }
+      } catch (e) {
+        console.warn('Fallback ke localStorage:', e);
+      }
+
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_PIPELINES);
+        pipelines = stored ? JSON.parse(stored) : getSeedData();
+      } catch (e) {
+        pipelines = getSeedData();
+      }
+      renderAll();
+      if (notify) showToast('Menampilkan data cache lokal');
+    }
+
+    function savePipelines() {
+      localStorage.setItem(STORAGE_KEY_PIPELINES, JSON.stringify(pipelines));
+    }
+
+    function showDashboard() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('mobile-bottom-nav').classList.remove('hidden');
+      document.getElementById('user-name-display').textContent = currentUser?.name || 'User';
+      document.getElementById('user-role-display').textContent = currentUser?.role || 'SALES';
+      renderAll();
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem(STORAGE_KEY_SESSION);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('mobile-bottom-nav').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+      const errText = document.getElementById('login-error-text');
+
+      try {
+        const json = await callGasPost({ action: 'login', email, password_hash: password });
+        if (json.ok && json.user) {
+          currentUser = json.user;
+          localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(currentUser));
+          errBox.classList.add('hidden');
+          showDashboard();
+          await loadPipelines();
+          showToast(`Selamat datang kembali, ${currentUser.name}!`);
+          return;
+        }
+        errText.textContent = json.error || 'Email atau password tidak sesuai.';
+        errBox.classList.remove('hidden');
+      } catch (err) {
+        const user = USERS_DB.find(u => u.email.toLowerCase() === email && u.password === password);
+        if (user) {
+          currentUser = user;
+          localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(user));
+          errBox.classList.add('hidden');
+          showDashboard();
+          showToast(`Masuk mode lokal, ${user.name}!`);
+        } else {
+          errText.textContent = 'Tidak dapat terhubung ke server & akun tidak ditemukan secara lokal.';
+          errBox.classList.remove('hidden');
+        }
+      }
+    });
+
+    function switchTab(tab) {
+      const isDash = tab === 'dashboard';
+      document.getElementById('tab-dashboard').classList.toggle('hidden', !isDash);
+      document.getElementById('tab-pipeline').classList.toggle('hidden', isDash);
+
+      const deskDash = document.getElementById('nav-desk-dashboard');
+      const deskPipe = document.getElementById('nav-desk-pipeline');
+      deskDash.className = `px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${isDash ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:text-white hover:bg-slate-700/60'}`;
+      deskPipe.className = `px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${!isDash ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:text-white hover:bg-slate-700/60'}`;
+
+      const mobDash = document.getElementById('nav-mob-dashboard');
+      const mobPipe = document.getElementById('nav-mob-pipeline');
+      mobDash.className = `py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer ${isDash ? 'bg-indigo-600 text-white' : 'text-slate-300'}`;
+      mobPipe.className = `py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer ${!isDash ? 'bg-indigo-600 text-white' : 'text-slate-300'}`;
+
+      if (isDash) renderCharts();
+      lucide.createIcons();
+    }
+
+    function getStageBadge(stage) {
+      const map = {
+        Contact: 'bg-slate-100 text-slate-700 border-slate-200',
+        Meeting: 'bg-sky-50 text-sky-700 border-sky-200',
+        Agreement: 'bg-amber-50 text-amber-700 border-amber-200',
+        Live: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      };
+      const cls = map[stage] || map.Contact;
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${cls}">${escapeHtml(stage || 'Contact')}</span>`;
+    }
+
+    function renderKPIs() {
+      const total = pipelines.length;
+      const univSet = new Set(pipelines.map(p => (p.universitas || '').trim().toLowerCase()).filter(Boolean));
+      const liveCount = pipelines.filter(p => p.stage === 'Live').length;
+      const totalPeserta = pipelines.reduce((sum, p) => {
+        const num = parseInt(String(p.targetPeserta || '0').replace(/\D/g, ''), 10);
+        return sum + (Number.isNaN(num) ? 0 : num);
+      }, 0);
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-univ').textContent = univSet.size;
+      document.getElementById('kpi-live').textContent = liveCount;
+      document.getElementById('kpi-peserta').textContent = totalPeserta.toLocaleString('id-ID');
+
+      const countByStage = s => pipelines.filter(p => p.stage === s).length;
+      document.getElementById('stage-count-contact').textContent = countByStage('Contact');
+      document.getElementById('stage-count-meeting').textContent = countByStage('Meeting');
+      document.getElementById('stage-count-agreement').textContent = countByStage('Agreement');
+      document.getElementById('stage-count-live').textContent = countByStage('Live');
+    }
+
+    function setDoughnutMode(mode) {
+      doughnutMode = mode;
+      const subMap = { stage: 'Berdasarkan Stage', gh: 'Berdasarkan Group Head (GH)', vp: 'Berdasarkan VP' };
+      document.getElementById('doughnut-subtitle').textContent = subMap[mode] || 'Distribusi';
+      ['stage', 'gh', 'vp'].forEach(m => {
+        const btn = document.getElementById(`btn-mode-${m}`);
+        btn.className = m === mode
+          ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-xs cursor-pointer'
+          : 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900 cursor-pointer';
+      });
+      renderCharts();
+    }
+
+    function renderCharts() {
+      const bdCtx = document.getElementById('bdChart');
+      const distCtx = document.getElementById('distChart');
+      if (!bdCtx || !distCtx) return;
+
+      const bdCounts = BD_LIST.map(bd => pipelines.filter(p => p.bd === bd).length);
+      if (bdChartInstance) bdChartInstance.destroy();
+      bdChartInstance = new Chart(bdCtx, {
+        type: 'bar',
+        data: {
+          labels: BD_LIST,
+          datasets: [{
+            label: 'Jumlah Pipeline',
+            data: bdCounts,
+            backgroundColor: '#4F46E5',
+            borderRadius: 8,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      let labels = STAGE_LIST;
+      let colors = ['#94A3B8', '#0EA5E9', '#F59E0B', '#10B981'];
+      let field = 'stage';
+      if (doughnutMode === 'gh') {
+        labels = GH_LIST;
+        colors = ['#6366F1', '#8B5CF6', '#06B6D4'];
+        field = 'gh';
+      } else if (doughnutMode === 'vp') {
+        labels = VP_LIST;
+        colors = ['#4F46E5', '#EC4899'];
+        field = 'vp';
+      }
+
+      const distCounts = labels.map(l => pipelines.filter(p => p[field] === l).length);
+      if (distChartInstance) distChartInstance.destroy();
+      distChartInstance = new Chart(distCtx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{ data: distCounts, backgroundColor: colors, borderWidth: 2, borderColor: '#ffffff' }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } } }
+        }
+      });
+    }
+
+    function getFilteredPipelines() {
+      const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+      const stage = document.getElementById('filter-stage')?.value || '';
+      const bd = document.getElementById('filter-bd')?.value || '';
+      const gh = document.getElementById('filter-gh')?.value || '';
+
+      return pipelines.filter(p => {
+        if (stage && p.stage !== stage) return false;
+        if (bd && p.bd !== bd) return false;
+        if (gh && p.gh !== gh) return false;
+        if (q) {
+          const hay = `${p.universitas} ${p.mitra} ${p.pic} ${p.gtm} ${p.lastUpdate} ${p.nextStep} ${p.notes} ${p.bd} ${p.gh} ${p.vp}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderDataViews() {
+      const rows = getFilteredPipelines();
+      const badge = document.getElementById('pipeline-count-badge');
+      if (badge) badge.textContent = `${rows.length} data`;
+
+      const tbody = document.getElementById('pipeline-table-body');
+      const mobileCards = document.getElementById('pipeline-mobile-cards');
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">Belum ada data pipeline yang sesuai filter.</td></tr>`;
+        mobileCards.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">Belum ada data pipeline yang sesuai filter.</div>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(p => `
+        <tr class="hover:bg-slate-50/80 transition align-top">
+          <td class="py-3.5 px-4 max-w-[220px]">
+            <div class="font-bold text-slate-900">${escapeHtml(p.universitas)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Mitra: ${escapeHtml(p.mitra || '-')}</div>
+          </td>
+          <td class="py-3.5 px-3 whitespace-nowrap">${getStageBadge(p.stage)}</td>
+          <td class="py-3.5 px-3 whitespace-nowrap">
+            <div class="font-semibold text-slate-800">BD: ${escapeHtml(p.bd)}</div>
+            <div class="text-[11px] text-slate-500">GH: ${escapeHtml(p.gh)} • VP: ${escapeHtml(p.vp)}</div>
+          </td>
+          <td class="py-3.5 px-3 max-w-[170px]">
+            <div class="font-medium text-slate-700">${escapeHtml(p.pic || '-')}</div>
+            <div class="text-[11px] text-slate-400">GTM: ${escapeHtml(p.gtm || '-')}</div>
+          </td>
+          <td class="py-3.5 px-3 whitespace-nowrap font-semibold text-slate-700">${escapeHtml(p.targetPeserta || '-')}</td>
+          <td class="py-3.5 px-4 max-w-[240px]">
+            <div class="text-slate-700"><span class="font-semibold">Last:</span> ${escapeHtml(p.lastUpdate || '-')}</div>
+            <div class="text-indigo-700 mt-0.5"><span class="font-semibold">Next:</span> ${escapeHtml(p.nextStep || '-')}</div>
+            ${p.notes ? `<div class="text-[11px] text-slate-400 mt-1 line-clamp-2">${escapeHtml(p.notes)}</div>` : ''}
+          </td>
+          <td class="py-3.5 px-3 whitespace-nowrap text-[11px] text-slate-500">
+            <div>Upd: ${escapeHtml(p.updatedAt || '-')}</div>
+            <div class="text-slate-400">oleh ${escapeHtml(p.updatedBy || '-')}</div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap text-right">
+            <div class="inline-flex items-center gap-1">
+              <button onclick="openModal('${p.id}')" class="p-1.5 rounded-lg hover:bg-indigo-50 text-indigo-600 cursor-pointer" title="Edit">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button onclick="openDeleteModal('${p.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer" title="Hapus">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      mobileCards.innerHTML = rows.map(p => `
+        <article class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(p.universitas)}</h3>
+              <p class="text-xs text-slate-500">Mitra: ${escapeHtml(p.mitra || '-')}</p>
+            </div>
+            ${getStageBadge(p.stage)}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <div><span class="text-slate-400">BD:</span> <span class="font-semibold text-slate-800">${escapeHtml(p.bd)}</span></div>
+            <div><span class="text-slate-400">Target:</span> <span class="font-semibold text-slate-800">${escapeHtml(p.targetPeserta || '-')}</span></div>
+            <div><span class="text-slate-400">GH:</span> <span class="font-semibold text-slate-800">${escapeHtml(p.gh)}</span></div>
+            <div><span class="text-slate-400">VP:</span> <span class="font-semibold text-slate-800">${escapeHtml(p.vp)}</span></div>
+            <div><span class="text-slate-400">PIC:</span> <span class="font-medium text-slate-700">${escapeHtml(p.pic || '-')}</span></div>
+            <div><span class="text-slate-400">GTM:</span> <span class="font-medium text-slate-700">${escapeHtml(p.gtm || '-')}</span></div>
+          </div>
+
+          <div class="text-xs space-y-1">
+            <div><span class="font-bold text-slate-700">Last Update:</span> <span class="text-slate-600">${escapeHtml(p.lastUpdate || '-')}</span></div>
+            <div><span class="font-bold text-indigo-700">Next Step:</span> <span class="text-slate-700">${escapeHtml(p.nextStep || '-')}</span></div>
+            ${p.notes ? `<div class="text-slate-500 pt-1 border-t border-slate-100"><span class="font-semibold">Notes:</span> ${escapeHtml(p.notes)}</div>` : ''}
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="text-[10px] text-slate-400 leading-tight">
+              <div>Dibuat: ${escapeHtml(p.createdAt || '-')}</div>
+              <div>Update: ${escapeHtml(p.updatedAt || '-')} (${escapeHtml(p.updatedBy || '-')})</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold cursor-pointer">Edit</button>
+              <button onclick="openDeleteModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold cursor-pointer">Hapus</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderCharts();
+      renderDataViews();
+    }
+
+    function openModal(id = '') {
+      const modal = document.getElementById('pipeline-modal');
+      const form = document.getElementById('pipeline-form');
+      form.reset();
+      document.getElementById('form-id').value = '';
+      document.getElementById('form-stage').value = 'Contact';
+      document.getElementById('modal-title').textContent = 'Tambah Pipeline Baru';
+
+      if (id) {
+        const p = pipelines.find(item => item.id === id);
+        if (p) {
+          document.getElementById('modal-title').textContent = 'Edit Pipeline';
+          document.getElementById('form-id').value = p.id;
+          document.getElementById('form-bd').value = p.bd || '';
+          document.getElementById('form-gh').value = p.gh || '';
+          document.getElementById('form-vp').value = p.vp || '';
+          document.getElementById('form-stage').value = p.stage || 'Contact';
+          document.getElementById('form-univ').value = p.universitas || '';
+          document.getElementById('form-mitra').value = p.mitra || '';
+          document.getElementById('form-gtm').value = p.gtm || '';
+          document.getElementById('form-pic').value = p.pic || '';
+          document.getElementById('form-target').value = p.targetPeserta || '';
+          document.getElementById('form-last-update').value = p.lastUpdate || '';
+          document.getElementById('form-next-step').value = p.nextStep || '';
+          document.getElementById('form-notes').value = p.notes || '';
+        }
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('pipeline-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('pipeline-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-id').value;
+      const nowTs = getFormattedTimestamp();
+      const actor = currentUser ? (currentUser.email || currentUser.name) : 'System';
+
+      const payload = {
+        id: id || ('PL-' + Date.now()),
+        bd: document.getElementById('form-bd').value,
+        gh: document.getElementById('form-gh').value,
+        vp: document.getElementById('form-vp').value,
+        stage: document.getElementById('form-stage').value,
+        universitas: document.getElementById('form-univ').value.trim(),
+        mitra: document.getElementById('form-mitra').value.trim(),
+        gtm: document.getElementById('form-gtm').value.trim(),
+        pic: document.getElementById('form-pic').value.trim(),
+        targetPeserta: document.getElementById('form-target').value.trim(),
+        lastUpdate: document.getElementById('form-last-update').value.trim(),
+        nextStep: document.getElementById('form-next-step').value.trim(),
+        notes: document.getElementById('form-notes').value.trim(),
+        updatedAt: nowTs,
+        updatedBy: currentUser ? currentUser.name : 'System'
+      };
+
+      if (id) {
+        const idx = pipelines.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          payload.createdAt = pipelines[idx].createdAt;
+          pipelines[idx] = { ...pipelines[idx], ...payload };
+        }
+      } else {
+        payload.createdAt = nowTs;
+        pipelines.unshift(payload);
+      }
+
+      savePipelines();
+      closeModal();
+      renderAll();
+      showToast(id ? 'Menyimpan perubahan ke Google Sheets...' : 'Menambahkan pipeline ke Google Sheets...');
+
+      try {
+        await callGasPost({ action: 'upsertPipeline', actor_email: actor, pipeline: payload });
+        showToast(id ? 'Pipeline berhasil diperbarui di Google Sheets!' : 'Pipeline baru tersimpan di Google Sheets!');
+      } catch (err) {
+        showToast('Tersimpan lokal (gagal sinkron ke Google Sheets).');
+      }
+    });
+
+    function openDeleteModal(id) {
+      pendingDeleteId = id;
+      const modal = document.getElementById('delete-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const modal = document.getElementById('delete-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function confirmDelete() {
+      if (!pendingDeleteId) return;
+      const deleteId = pendingDeleteId;
+      const actor = currentUser ? (currentUser.email || currentUser.name) : 'System';
+
+      pipelines = pipelines.filter(p => p.id !== deleteId);
+      savePipelines();
+      closeDeleteModal();
+      renderAll();
+      showToast('Menghapus dari Google Sheets...');
+
+      try {
+        await callGasPost({ action: 'deletePipeline', actor_email: actor, id: deleteId });
+        showToast('Pipeline telah dihapus dari Google Sheets.');
+      } catch (err) {
+        showToast('Dihapus lokal (gagal sinkron ke Google Sheets).');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateDatalist();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.warn('Service worker gagal didaftarkan:', err);
+        });
+      }
+
+      loadPipelines();
+      lucide.createIcons();
+
+      try {
+        const savedSession = localStorage.getItem(STORAGE_KEY_SESSION);
+        if (savedSession) {
+          currentUser = JSON.parse(savedSession);
+          showDashboard();
+        }
+      } catch (e) {
+        localStorage.removeItem(STORAGE_KEY_SESSION);
+      }
+    });
+  </script>
+</body>
+</html>
